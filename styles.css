@@ -77,3 +77,19 @@ dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;ba
 .active-card-body .active-info strong{font-size:13px}
 .active-card-body .active-domain{font-size:11px}
 @media(max-width:780px){.active-heading{align-items:flex-start}.active-heading-actions{gap:12px}}
+.library-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.library-title h1{min-width:0;font-size:21px;line-height:1.25}
+.library-toggle{display:grid;place-items:center;flex:none;width:29px;height:29px;padding:0;border:1px solid #555;background:#000;color:#fff;font-size:23px;line-height:1}
+.library-toggle:hover{border-color:#fff;background:#222}
+.list-heading{padding-top:22px}
+.workspace-header{justify-content:flex-end}
+.header-actions{width:100%}
+.workspace-search{width:min(260px,100%);height:38px;margin:0 auto 0 0}
+.workspace-search input{font-size:11px}
+.app.library-collapsed{grid-template-columns:62px minmax(0,1fr)}
+.library-collapsed .library-header{padding:18px 8px;border-bottom:0}
+.library-collapsed .library-title{justify-content:center}
+.library-collapsed .library-header h1,.library-collapsed .library-header p,.library-collapsed #importBookmarks,.library-collapsed .list-heading,.library-collapsed .bookmark-list{display:none}
+.active-card-body .active-info strong{color:#b8b8b8;font-weight:400}
+.active-card-body .active-domain{color:#888;font-weight:400}
+@media(max-width:780px){.app.library-collapsed .library{height:55px}.library-collapsed .library-header{padding:12px 20px}.library-collapsed .library-title{justify-content:flex-start}.workspace-search{width:100%;margin-bottom:3px}}

@@ -10,13 +10,12 @@
 <body>
   <div class="app">
     <aside class="library">
-      <header class="library-header"><h1>Bookmark Category</h1><p><span id="bookmarkCount">0</span> 条待整理书签</p><button id="importBookmarks" class="import-button">↻ 同步 Chrome 书签</button></header>
-      <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="搜索书签名称或网址" aria-label="搜索书签"></label>
+      <header class="library-header"><div class="library-title"><h1>Bookmark Category</h1><button id="toggleLibrary" class="library-toggle" type="button" title="收起我的书签" aria-label="收起我的书签" aria-expanded="true">‹</button></div><p><span id="bookmarkCount">0</span> 条待整理书签</p><button id="importBookmarks" class="import-button">↻ 同步 Chrome 书签</button></header>
       <div class="list-heading">我的书签 <span id="visibleCount"></span></div>
       <div id="bookmarkList" class="bookmark-list" aria-label="现有书签"></div>
     </aside>
     <main class="workspace">
-      <header class="workspace-header"><div class="header-actions"><button id="importFolders" class="import-button">↻ 同步已有分类</button><button id="newFolder" class="button">＋ 新建分类</button></div></header>
+      <header class="workspace-header"><div class="header-actions"><label class="search workspace-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="搜索分类或书签" aria-label="搜索分类或书签"></label><button id="importFolders" class="import-button">↻ 同步已有分类</button><button id="newFolder" class="button">＋ 新建分类</button></div></header>
       <div id="instruction" class="instruction">新建分类，或导入 Chrome 中已有的分类。选中一个分类后，点击左边书签即可放入。</div>
       <section id="folderGrid" class="folder-grid" aria-label="分类文件夹"></section>
       <section id="activeSection" class="active-section" hidden>

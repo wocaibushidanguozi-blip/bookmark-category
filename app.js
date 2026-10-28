@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, sortOrder: 'newest', query: '', editing: null, movingBookmark: null, deletingBookmark: null, expandedDetails: new Set() };
+const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, libraryCollapsed: localStorage.getItem('bookmarkCategory.libraryCollapsed') === 'true', sortOrder: 'newest', query: '', editing: null, movingBookmark: null, deletingBookmark: null, expandedDetails: new Set() };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
 const trashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -22,30 +22,37 @@ async function load() {
 }
 function render() {
   const query=state.query.toLocaleLowerCase();
+  document.querySelector('.app').classList.toggle('library-collapsed',state.libraryCollapsed);
+  $('toggleLibrary').textContent=state.libraryCollapsed?'›':'‹';
+  $('toggleLibrary').setAttribute('aria-label',state.libraryCollapsed?'展开我的书签':'收起我的书签');
+  $('toggleLibrary').setAttribute('title',state.libraryCollapsed?'展开我的书签':'收起我的书签');
+  $('toggleLibrary').setAttribute('aria-expanded',String(!state.libraryCollapsed));
   const pending=state.bookmarks.filter(b=>state.roots.some(r=>r.id===b.parentId));
   const visible=pending.filter(b=>!query || `${b.title} ${b.url}`.toLocaleLowerCase().includes(query));
-  const shownFolders=state.folders;
+  const shownFolders=state.folders.filter(f=>!query || f.title.toLocaleLowerCase().includes(query) || state.bookmarks.some(b=>b.parentId===f.id && `${b.title} ${b.url}`.toLocaleLowerCase().includes(query)));
   $('bookmarkCount').textContent=pending.length;
   $('visibleCount').textContent=`${visible.length} 条待整理`;
   $('bookmarkList').innerHTML=visible.length?visible.map(bookmarkRow).join(''):'<p class="notice">这里已经整理完了，或没有匹配的书签。</p>';
   $('folderGrid').innerHTML=shownFolders.map(folderCard).join('');
   $('emptyFolders').hidden=shownFolders.length>0;
-  $('emptyFolders').textContent='还没有分类。点击右上角「新建分类」开始。';
+  $('emptyFolders').textContent=state.folders.length?'没有匹配的分类或书签。':'还没有分类。点击右上角「新建分类」开始。';
   const active=state.folders.find(f=>f.id===state.activeFolder);
   $('activeSection').hidden=!active;
-  $('instruction').textContent=active ? `当前分类：${active.title}。点击左侧书签即可添加。` : '新建分类，或导入 Chrome 中已有的分类。选中一个分类后，点击左边书签即可放入。';
+  $('instruction').textContent=active ? `当前分类：${active.title}。再次点击分类即可收起详情。` : '新建分类，或导入 Chrome 中已有的分类。选中一个分类后，点击左边书签即可放入。';
   if(active){
-    const items=state.bookmarks.filter(b=>b.parentId===active.id).sort((a,b)=>{
+    const allItems=state.bookmarks.filter(b=>b.parentId===active.id);
+    const folderMatches=active.title.toLocaleLowerCase().includes(query);
+    const items=allItems.filter(b=>!query || folderMatches || `${b.title} ${b.url}`.toLocaleLowerCase().includes(query)).sort((a,b)=>{
       const aTime=Number(a.dateAdded)||0, bTime=Number(b.dateAdded)||0;
       if(!aTime)return bTime?1:0;
       if(!bTime)return -1;
       return state.sortOrder==='newest'?bTime-aTime:aTime-bTime;
     });
     $('activeName').textContent=active.title;
-    $('activeCount').textContent=`${items.length} 条书签`;
+    $('activeCount').textContent=query?`${items.length} / ${allItems.length} 条书签`:`${allItems.length} 条书签`;
     $('sortByTime').textContent=state.sortOrder==='newest'?'时间：新 → 旧':'时间：旧 → 新';
     $('sortByTime').setAttribute('aria-label',`按收藏时间排序，当前${state.sortOrder==='newest'?'最新':'最早'}在前，点击切换`);
-    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<article class="active-item"><div class="active-card-top"><time class="active-date"${b.dateAdded?` datetime="${esc(new Date(b.dateAdded).toISOString())}"`:''}>收藏于 ${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知时间'}</time><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div><div class="active-card-body"><button type="button" class="active-icon" data-rename-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(b.title||host(b.url))}">✎</button><div class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span></div></div><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(b.title||host(b.url))}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(b.title||host(b.url))}">${trashIcon}</button></span></span></article>`).join(''):'<div class="folder-empty">这个分类还是空的。点击左侧书签添加进来。</div>';
+    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<article class="active-item"><div class="active-card-top"><time class="active-date"${b.dateAdded?` datetime="${esc(new Date(b.dateAdded).toISOString())}"`:''}>收藏于 ${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知时间'}</time><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div><div class="active-card-body"><button type="button" class="active-icon" data-rename-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(b.title||host(b.url))}">✎</button><div class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span></div></div><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(b.title||host(b.url))}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(b.title||host(b.url))}">${trashIcon}</button></span></span></article>`).join(''):'<div class="folder-empty">'+(query?'没有匹配的书签。':'这个分类还是空的。点击左侧书签添加进来。')+'</div>';
   }
 }
 function bookmarkRow(b) {
@@ -55,7 +62,7 @@ function bookmarkRow(b) {
 }
 function folderCard(f) {
   const count=state.bookmarks.filter(b=>b.parentId===f.id).length;
-  return `<button class="folder-card ${f.id===state.activeFolder?'active':''}" data-folder="${esc(f.id)}"><span class="folder-symbol" aria-hidden="true">▱</span><strong>${esc(f.title)}</strong><small>${count} 条书签</small><span class="folder-arrow">→</span></button>`;
+  return `<button class="folder-card ${f.id===state.activeFolder?'active':''}" data-folder="${esc(f.id)}" aria-expanded="${f.id===state.activeFolder}"><span class="folder-symbol" aria-hidden="true">▱</span><strong>${esc(f.title)}</strong><small>${count} 条书签</small><span class="folder-arrow">${f.id===state.activeFolder?'↓':'→'}</span></button>`;
 }
 function showDialog(title,label,value,editing) { state.editing=editing; $('dialogTitle').textContent=title; $('dialogLabel').textContent=label; $('nameInput').value=value; $('dialogError').textContent=''; $('dialog').showModal(); $('nameInput').focus(); $('nameInput').select(); }
 function showDeleteDialog(b) { state.deletingBookmark=b.id; $('deleteBookmarkName').textContent=b.title||host(b.url); $('deleteError').textContent=''; $('deleteDialog').showModal(); }
@@ -64,8 +71,9 @@ $('importBookmarks').onclick=async()=>{await load();notify('已同步 Chrome 书
 $('importFolders').onclick=async()=>{await load();notify('已同步 Chrome 分类');};
 $('renameFolder').onclick=()=>{ const f=state.folders.find(x=>x.id===state.activeFolder); if(f)showDialog('重命名分类','分类名称',f.title,{type:'folder',id:f.id}); };
 $('sortByTime').onclick=()=>{state.sortOrder=state.sortOrder==='newest'?'oldest':'newest';render();};
+$('toggleLibrary').onclick=()=>{state.libraryCollapsed=!state.libraryCollapsed;localStorage.setItem('bookmarkCategory.libraryCollapsed',String(state.libraryCollapsed));render();};
 $('searchInput').oninput=e=>{state.query=e.target.value.trim();render();};
-$('folderGrid').onclick=e=>{const button=e.target.closest('[data-folder]');if(!button)return;state.activeFolder=button.dataset.folder;render();};
+$('folderGrid').onclick=e=>{const button=e.target.closest('[data-folder]');if(!button)return;state.activeFolder=state.activeFolder===button.dataset.folder?null:button.dataset.folder;render();};
 $('activeBookmarks').onclick=async e=>{
   const renameButton=e.target.closest('[data-rename-id]');
   if(renameButton){const b=state.bookmarks.find(x=>x.id===renameButton.dataset.renameId);if(b)showDialog('重命名书签','书签名称',b.title,{type:'bookmark',id:b.id});return;}
