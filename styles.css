@@ -13,3 +13,13 @@ body{margin:0;background:#000;color:#fff}button,input{font:inherit}button{cursor
 dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;background:#000;color:#fff;box-shadow:12px 12px 0 #333}dialog::backdrop{background:#000c}.dialog-heading{display:flex;align-items:start;justify-content:space-between;margin-bottom:24px}.dialog-heading h2{margin:0;font-size:20px}.dialog-heading button{border:0;background:transparent;color:#fff;font-size:26px;line-height:1}#dialogLabel{display:block;margin-bottom:9px;font-size:12px}#nameInput{width:100%;padding:11px;border:1px solid #777;outline:0;background:#000;color:#fff;font-size:13px}#nameInput:focus{border-color:#fff}#dialogError{min-height:14px;color:#fff;font-size:11px}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}#toast{position:fixed;right:22px;bottom:22px;padding:12px 17px;border:1px solid #fff;background:#fff;color:#000;font-size:12px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}#toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:780px){.app{display:flex;flex-direction:column}.library{position:static;height:45vh;border-right:0;border-bottom:1px solid #555}.library-header{padding:18px 20px 14px}.library-header h1{font-size:21px}.search{margin:14px 20px}.list-heading{padding:0 20px 10px}.bookmark-pick{padding-left:20px}.workspace{padding:24px 20px 60px}.workspace-header h2{font-size:23px}}
 .workspace-header{justify-content:flex-end}
+/* Expanded bookmark shelf */
+.active-bookmarks{grid-template-columns:1fr;gap:11px}
+.active-item{grid-template-columns:48px minmax(0,1fr) 20px;align-items:start;gap:17px;min-height:122px;padding:20px;text-decoration:none}
+.active-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid #777;color:#fff;font-size:19px;font-weight:700}
+.active-info{display:flex;flex-direction:column;gap:7px;min-width:0}
+.active-item .active-info strong{font-size:15px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.active-item .active-domain{color:#fff;font-size:11px}
+.active-item .active-url{color:#aaa;font-size:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.active-item .active-info small{color:#777;font-size:10px}
+.active-open{color:#aaa;font-size:18px;justify-self:end}
