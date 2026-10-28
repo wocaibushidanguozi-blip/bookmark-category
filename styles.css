@@ -56,3 +56,13 @@ dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;ba
 #targetFolder{width:100%;padding:11px;border:1px solid #777;border-radius:0;background:#000;color:#fff;font:inherit;font-size:13px}
 #targetFolder:focus{border-color:#fff;outline:1px solid #fff}
 #moveError{min-height:14px;color:#fff;font-size:11px}
+.active-icon{background:#000;cursor:pointer}
+.active-icon:hover{border-color:#fff;background:#222}
+.card-icon-actions{display:flex;align-items:center;gap:8px}
+.active-actions .icon-action{display:grid;place-items:center;width:27px;height:27px;border:1px solid #666;background:#000;color:#fff;font-size:19px;line-height:1}
+.active-actions .icon-action:hover{border-color:#fff;background:#222;text-decoration:none}
+.icon-action svg,.bookmark-detail-actions svg{display:block;width:17px;height:17px}
+.bookmark-detail-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bookmark-detail-actions button{display:grid;place-items:center;width:29px;height:29px;border:1px solid #777;background:#000;color:#fff}
+.bookmark-detail-actions button:hover{border-color:#fff;background:#222}
+.delete-note{margin:0;color:#bbb;font-size:12px;line-height:1.5}
