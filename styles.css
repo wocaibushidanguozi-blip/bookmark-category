@@ -136,3 +136,11 @@ body{background-color:#090811;background-image:radial-gradient(circle at 13% 19%
 .move-category:hover{color:#e7d3ff}
 dialog{background:#100d19;border-color:#a98ae3;box-shadow:12px 12px 0 #30223f}
 .empty-folders,.folder-empty{border-color:#554969;color:#9b91a7}
+.active-item{min-height:184px;padding:13px;gap:10px}
+.active-content-link{gap:9px;color:inherit;text-decoration:none;cursor:pointer}
+.active-content-link:hover strong{text-decoration:underline;text-decoration-color:var(--tier-color);text-underline-offset:3px}
+.active-content-link:focus-visible{outline:1px solid var(--tier-color);outline-offset:4px}
+.active-card-body .active-info strong{line-height:1.65}
+.active-card-body .active-domain{line-height:1.65}
+.active-actions{justify-content:flex-end;padding-top:8px}
+@media(max-width:780px){.active-item{min-height:0}}

@@ -54,8 +54,22 @@ function render() {
     $('activeCount').textContent=query?`${items.length} / ${allItems.length} 条书签`:`${allItems.length} 条书签`;
     $('sortByTime').textContent=state.sortOrder==='newest'?'时间：新 → 旧':'时间：旧 → 新';
     $('sortByTime').setAttribute('aria-label',`按收藏时间排序，当前${state.sortOrder==='newest'?'最新':'最早'}在前，点击切换`);
-    $('activeBookmarks').innerHTML=items.length?items.map(b=>{const rank=rankById.get(b.id);const tier=rank<5?'fresh':rank<yellowEnd?'middle':'old';return `<article class="active-item tier-${tier}"><div class="active-card-top"><time class="active-date"${b.dateAdded?` datetime="${esc(new Date(b.dateAdded).toISOString())}"`:''}>收藏于 ${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知时间'}</time><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div><div class="active-card-body"><button type="button" class="active-icon" data-rename-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(b.title||host(b.url))}">✎</button><div class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span></div></div><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(b.title||host(b.url))}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(b.title||host(b.url))}">${trashIcon}</button></span></span></article>`;}).join(''):'<div class="folder-empty">'+(query?'没有匹配的书签。':'这个分类还是空的。点击左侧书签添加进来。')+'</div>';
+    $('activeBookmarks').innerHTML=items.length?items.map(b=>{
+      const rank=rankById.get(b.id);
+      return activeBookmarkCard(b,rank<5?'fresh':rank<yellowEnd?'middle':'old');
+    }).join(''):'<div class="folder-empty">'+(query?'没有匹配的书签。':'这个分类还是空的。点击左侧书签添加进来。')+'</div>';
   }
+}
+function activeBookmarkCard(b,tier) {
+  const title=b.title||host(b.url);
+  const savedAt=b.dateAdded?new Date(b.dateAdded):null;
+  const validDate=savedAt&&!Number.isNaN(savedAt.getTime());
+  const dateText=validDate?new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric'}).format(savedAt):'未知时间';
+  return `<article class="active-item tier-${tier}">
+    <div class="active-card-top"><time class="active-date"${validDate?` datetime="${savedAt.toISOString()}"`:''}>${esc(dateText)}</time><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div>
+    <div class="active-card-body"><button type="button" class="active-icon" data-rename-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(title)}">✎</button><a class="active-info active-content-link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开 ${esc(title)}"><strong>${esc(title)}</strong><span class="active-domain">${esc(host(b.url))}</span></a></div>
+    <div class="active-actions"><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(title)}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(title)}">${trashIcon}</button></span></div>
+  </article>`;
 }
 function bookmarkRow(b) {
   const title=b.title||host(b.url);
