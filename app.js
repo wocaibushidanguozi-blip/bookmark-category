@@ -3,6 +3,27 @@ const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, libra
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
 const trashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const pixelAvatarRows = [
+  ['00011000','00111100','01111110','11111100','11111000','11111100','01111110','00111100'],
+  ['00111100','01111110','11011011','11111111','11111111','11111111','10101010','01010101'],
+  ['10100101','11100111','01111110','11111111','11111111','01111110','00111100','00100100'],
+  ['00011000','00111100','01111110','11111111','11011011','11111111','01100110','01000010'],
+  ['00100100','01111110','11111111','11011011','11111111','01111110','00111100','01000010'],
+  ['00011000','00111100','01111110','11111111','11111111','01111110','00111100','00011000'],
+  ['00111100','01111110','11011011','11111111','11111111','01111110','00100100','01000010'],
+  ['00100100','01111110','11111111','11011011','11111111','01111110','01011010','00100100'],
+  ['00100100','11111111','01111110','11111111','11111111','01111110','00111100','01000010']
+];
+const pixelArrow = (direction='right') => {
+  const paths = {right:'M1 3h4V1l3 3-3 3V5H1z',left:'M7 3H3V1L0 4l3 3V5h4z',down:'M3 1v4H1l3 3 3-3H5V1z'};
+  return `<svg class="pixel-icon" viewBox="0 0 8 8" aria-hidden="true"><path d="${paths[direction]||paths.right}" fill="currentColor" shape-rendering="crispEdges"/></svg>`;
+};
+function pixelAvatar(index) {
+  const rows=pixelAvatarRows[index%pixelAvatarRows.length];
+  const pixels=rows.flatMap((row,y)=>[...row].map((cell,x)=>cell==='1'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'' )).join('');
+  const eyes=index%pixelAvatarRows.length===0?'<rect x="4" y="2" width="1" height="1" fill="#17131f"/>':'<rect x="2" y="3" width="1" height="1" fill="#17131f"/><rect x="5" y="3" width="1" height="1" fill="#17131f"/>';
+  return `<svg class="bookmark-avatar" viewBox="0 0 8 8" aria-hidden="true"><g fill="#c9a9ff">${pixels}</g>${eyes}</svg>`;
+}
 function notify(message) { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(notify.timer); notify.timer=setTimeout(()=>el.classList.remove('show'),2800); }
 
 async function load() {
@@ -23,16 +44,17 @@ async function load() {
 function render() {
   const query=state.query.toLocaleLowerCase();
   document.querySelector('.app').classList.toggle('library-collapsed',state.libraryCollapsed);
-  $('toggleLibrary').textContent=state.libraryCollapsed?'›':'‹';
+  $('toggleLibrary').innerHTML=pixelArrow(state.libraryCollapsed?'right':'left');
   $('toggleLibrary').setAttribute('aria-label',state.libraryCollapsed?'展开我的书签':'收起我的书签');
   $('toggleLibrary').setAttribute('title',state.libraryCollapsed?'展开我的书签':'收起我的书签');
   $('toggleLibrary').setAttribute('aria-expanded',String(!state.libraryCollapsed));
   const pending=state.bookmarks.filter(b=>state.roots.some(r=>r.id===b.parentId));
   const visible=pending.filter(b=>!query || `${b.title} ${b.url}`.toLocaleLowerCase().includes(query));
+  const avatarIndexById=new Map(pending.map((b,index)=>[b.id,index%pixelAvatarRows.length]));
   const shownFolders=state.folders.filter(f=>!query || f.title.toLocaleLowerCase().includes(query) || state.bookmarks.some(b=>b.parentId===f.id && `${b.title} ${b.url}`.toLocaleLowerCase().includes(query)));
   $('bookmarkCount').textContent=pending.length;
   $('visibleCount').textContent=`${visible.length} 条待整理`;
-  $('bookmarkList').innerHTML=visible.length?visible.map(bookmarkRow).join(''):'<p class="notice">这里已经整理完了，或没有匹配的书签。</p>';
+  $('bookmarkList').innerHTML=visible.length?visible.map(b=>bookmarkRow(b,avatarIndexById.get(b.id)||0)).join(''):'<p class="notice">这里已经整理完了，或没有匹配的书签。</p>';
   $('folderGrid').innerHTML=shownFolders.map(folderCard).join('');
   $('emptyFolders').hidden=shownFolders.length>0;
   $('emptyFolders').textContent=state.folders.length?'没有匹配的分类或书签。':'还没有分类。点击右上角「新建分类」开始。';
@@ -71,14 +93,14 @@ function activeBookmarkCard(b,tier) {
     <div class="active-actions"><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(title)}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(title)}">${trashIcon}</button></span></div>
   </article>`;
 }
-function bookmarkRow(b) {
+function bookmarkRow(b,avatarIndex=0) {
   const title=b.title||host(b.url);
   const expanded=state.expandedDetails.has(b.id);
-  return `<div class="bookmark-row" data-id="${esc(b.id)}"><button class="bookmark-pick" data-action="pick" data-id="${esc(b.id)}" title="添加到当前分类"><span class="bookmark-initial">${esc((host(b.url)[0]||'•').toUpperCase())}</span><span class="bookmark-copy"><strong>${esc(title)}</strong><small>${esc(host(b.url))}</small></span><span class="row-arrow">＋</span></button><button class="rename-bookmark" data-action="rename" data-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(title)}">✎</button><button class="details-button" data-action="details" data-id="${esc(b.id)}" aria-expanded="${expanded}" aria-label="查看 ${esc(title)} 的详情">详情</button>${expanded?`<div class="bookmark-details"><div><span>书签名称</span><strong>${esc(title)}</strong></div><div><span>完整网址</span><p>${esc(b.url)}</p></div><div><span>收藏时间</span><p>${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知'}</p></div><div class="bookmark-detail-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><button type="button" data-action="delete" data-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(title)}">${trashIcon}</button></div></div>`:''}</div>`;
+  return `<div class="bookmark-row" data-id="${esc(b.id)}"><button class="bookmark-pick" data-action="pick" data-id="${esc(b.id)}" title="添加到当前分类">${pixelAvatar(avatarIndex)}<span class="bookmark-copy"><strong>${esc(title)}</strong><small>${esc(host(b.url))}</small></span><span class="row-arrow" aria-hidden="true">＋</span></button><button class="rename-bookmark" data-action="rename" data-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(title)}">✎</button><button class="details-button" data-action="details" data-id="${esc(b.id)}" aria-expanded="${expanded}" aria-label="查看 ${esc(title)} 的详情">详情</button>${expanded?`<div class="bookmark-details"><div><span>书签名称</span><strong>${esc(title)}</strong></div><div><span>完整网址</span><p>${esc(b.url)}</p></div><div><span>收藏时间</span><p>${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知'}</p></div><div class="bookmark-detail-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><button type="button" data-action="delete" data-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(title)}">${trashIcon}</button></div></div>`:''}</div>`;
 }
 function folderCard(f) {
   const count=state.bookmarks.filter(b=>b.parentId===f.id).length;
-  return `<button class="folder-card ${f.id===state.activeFolder?'active':''}" data-folder="${esc(f.id)}" aria-expanded="${f.id===state.activeFolder}"><span class="folder-symbol" aria-hidden="true">▱</span><strong>${esc(f.title)}</strong><small>${count} 条书签</small><span class="folder-arrow">${f.id===state.activeFolder?'↓':'→'}</span></button>`;
+  return `<button class="folder-card ${f.id===state.activeFolder?'active':''}" data-folder="${esc(f.id)}" aria-expanded="${f.id===state.activeFolder}"><span class="folder-symbol" aria-hidden="true"><svg class="pixel-icon" viewBox="0 0 8 8"><path d="M0 2h2V1h2v1h4v5H0z" fill="currentColor" shape-rendering="crispEdges"/></svg></span><strong>${esc(f.title)}</strong><small>${count} 条书签</small><span class="folder-arrow">${pixelArrow(f.id===state.activeFolder?'down':'right')}</span></button>`;
 }
 function showDialog(title,label,value,editing) { state.editing=editing; $('dialogTitle').textContent=title; $('dialogLabel').textContent=label; $('nameInput').value=value; $('dialogError').textContent=''; $('dialog').showModal(); $('nameInput').focus(); $('nameInput').select(); }
 function showDeleteDialog(b) { state.deletingBookmark=b.id; $('deleteBookmarkName').textContent=b.title||host(b.url); $('deleteError').textContent=''; $('deleteDialog').showModal(); }

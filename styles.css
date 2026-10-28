@@ -146,6 +146,7 @@ dialog{background:#100d19;border-color:#a98ae3;box-shadow:12px 12px 0 #30223f}
 @media(max-width:780px){.active-item{min-height:0}}
 @font-face{font-family:"Press Start 2P";src:url("PressStart2P-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 .library-title h1{font-family:"Press Start 2P",monospace;font-size:11px;font-weight:400;line-height:1.6;letter-spacing:0;overflow-wrap:anywhere}
+.eyebrow{font-family:"Press Start 2P",monospace;font-size:8px;font-weight:400;letter-spacing:0;line-height:1.8}
 .folder-card strong{font-family:"Fusion Pixel ZH","Pixelify Sans",sans-serif;font-size:20px;font-weight:400;line-height:1.3;letter-spacing:.02em}
 .active-bookmarks{column-gap:22px;row-gap:24px}
 .active-item{min-height:152px;padding:11px;gap:8px}
@@ -156,3 +157,23 @@ dialog{background:#100d19;border-color:#a98ae3;box-shadow:12px 12px 0 #30223f}
 .active-actions .move-category:hover{color:#e7d3ff}
 .card-icon-actions{flex:none}
 @media(max-width:780px){.active-item{min-height:0}}
+/* Pixel typography for the selected folder and its controls. */
+#activeName,#activeCount,#importFolders,#newFolder,#sortByTime,#renameFolder{font-family:"Fusion Pixel ZH","Pixelify Sans",sans-serif;font-synthesis:none;letter-spacing:.02em}
+#activeName{font-size:22px;line-height:1.5}
+#activeCount{font-size:12px;line-height:1.6}
+#importFolders,#newFolder,#sortByTime,#renameFolder{font-size:12px;font-weight:400}
+#searchInput,#searchInput::placeholder,#importBookmarks,.library-header p,.list-heading,#bookmarkCount,#visibleCount{font-family:"Fusion Pixel ZH","Pixelify Sans",sans-serif;font-synthesis:none;letter-spacing:.02em}
+#searchInput{font-size:12px}
+#searchInput::placeholder{font-size:11px}
+#importBookmarks{font-size:12px;font-weight:400}
+.import-button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.library-header p,.list-heading{font-size:11px;line-height:1.7}
+.library-header p #bookmarkCount,.list-heading #visibleCount{font-size:11px}
+.bookmark-avatar{display:block;width:34px;height:34px;flex:none;image-rendering:pixelated}
+.bookmark-initial{display:none}
+.pixel-icon{display:block;width:13px;height:13px;image-rendering:pixelated}
+.folder-arrow .pixel-icon{width:15px;height:15px}
+.folder-symbol .pixel-icon{width:25px;height:25px}
+.library-toggle .pixel-icon{width:14px;height:14px}
+.row-arrow{font-family:"Press Start 2P",monospace;font-size:13px;font-weight:400;line-height:1}
+.search span{display:grid;place-items:center;flex:none;width:14px;height:14px}
