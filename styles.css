@@ -93,3 +93,45 @@ dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;ba
 .active-card-body .active-info strong{color:#b8b8b8;font-weight:400}
 .active-card-body .active-domain{color:#888;font-weight:400}
 @media(max-width:780px){.app.library-collapsed .library{height:55px}.library-collapsed .library-header{padding:12px 20px}.library-collapsed .library-title{justify-content:flex-start}.workspace-search{width:100%;margin-bottom:3px}}
+/* Pixel-inspired dark theme. Chinese glyphs use the system fallback. */
+@font-face{font-family:"Pixelify Sans";src:url("PixelifySans.ttf") format("truetype");font-style:normal;font-weight:400 700;font-display:swap}
+:root{font-family:"Pixelify Sans",'PingFang SC','Microsoft YaHei',sans-serif;background:#090811;color:#e9e6f1}
+body{background-color:#090811;background-image:radial-gradient(circle at 13% 19%,#8171b15e 0 1px,transparent 1.5px),radial-gradient(circle at 74% 39%,#8171b14d 0 1px,transparent 1.5px),linear-gradient(#8060a00d 1px,transparent 1px),linear-gradient(90deg,#8060a00d 1px,transparent 1px),radial-gradient(ellipse at 65% 70%,#211633 0,transparent 58%);background-size:281px 227px,353px 311px,24px 24px,24px 24px,100% 100%;background-attachment:fixed}
+.library{background:#0a0913ed;border-right-color:#413951}
+.workspace{background:transparent}
+.library-header,.workspace-header,.active-section{border-color:#413951}
+.library-title h1{font-size:21px;font-weight:600;letter-spacing:.015em}
+.workspace-header h2,.active-heading h3{font-weight:500;letter-spacing:.025em}
+.eyebrow{color:#af92ee;letter-spacing:.2em}
+.import-button,.button,.library-toggle,.text-button,.search,.details-button,.rename-bookmark{background:#0e0b18;color:#d8d1e4;border-color:#504661}
+.import-button:hover,.button:hover,.library-toggle:hover,.details-button:hover,.rename-bookmark:hover{background:#261c37;color:#fff;border-color:#ae8ef2}
+.button{border-color:#a98ae3;color:#e4d6ff}
+.button:hover{background:#a98ae3;color:#100b19}
+.search input{background:transparent;color:#f0eaf8}
+.search:focus-within{border-color:#b795fa;box-shadow:0 0 0 1px #7457ac66}
+.list-heading{color:#a99bbb;border-color:#3b3449}
+.bookmark-row{border-color:#2e2939}
+.bookmark-row:hover{background:#171121}
+.bookmark-initial{border-color:#55496b;color:#bfa9e3}
+.bookmark-copy strong{font-weight:400;color:#c9c3d0}
+.bookmark-copy small{color:#827a91}
+.folder-card{border-color:#484057;background:#100d19e8}
+.folder-card:hover,.folder-card.active{border-color:#b291f1;background:#1a1429}
+.folder-symbol,.folder-arrow{color:#b79be4}
+.folder-card strong{font-weight:500}
+.folder-card small,.active-heading span{color:#93899f}
+.active-item{--tier-color:#a994d0;background:#0f0c19ee;border-color:#4c425c;border-top:3px solid var(--tier-color);box-shadow:inset 0 1px 0 #ffffff0b}
+.active-item:hover{border-color:var(--tier-color);background:#171121}
+.active-item.tier-fresh{--tier-color:#5bdc91}
+.active-item.tier-middle{--tier-color:#e2c35e}
+.active-item.tier-old{--tier-color:#e47981}
+.active-item .active-date{color:var(--tier-color);font-weight:500;letter-spacing:.02em}
+.active-card-body .active-info strong{color:#bdb7c9;font-weight:400}
+.active-card-body .active-domain{color:#867d92}
+.active-icon,.active-actions .icon-action,.bookmark-detail-actions button{background:#110d1c;border-color:#5c4e70;color:#e5d8ff}
+.active-icon:hover,.active-actions .icon-action:hover,.bookmark-detail-actions button:hover{border-color:#b596ee;background:#2b1d3d}
+.active-actions{border-color:#40364f}
+.move-category{color:#b9a7d3}
+.move-category:hover{color:#e7d3ff}
+dialog{background:#100d19;border-color:#a98ae3;box-shadow:12px 12px 0 #30223f}
+.empty-folders,.folder-empty{border-color:#554969;color:#9b91a7}

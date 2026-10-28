@@ -38,9 +38,11 @@ function render() {
   $('emptyFolders').textContent=state.folders.length?'没有匹配的分类或书签。':'还没有分类。点击右上角「新建分类」开始。';
   const active=state.folders.find(f=>f.id===state.activeFolder);
   $('activeSection').hidden=!active;
-  $('instruction').textContent=active ? `当前分类：${active.title}。再次点击分类即可收起详情。` : '新建分类，或导入 Chrome 中已有的分类。选中一个分类后，点击左边书签即可放入。';
   if(active){
     const allItems=state.bookmarks.filter(b=>b.parentId===active.id);
+    const newestFirst=[...allItems].sort((a,b)=>(Number(b.dateAdded)||0)-(Number(a.dateAdded)||0));
+    const rankById=new Map(newestFirst.map((b,index)=>[b.id,index]));
+    const yellowEnd=5+Math.ceil(Math.max(0,allItems.length-5)/2);
     const folderMatches=active.title.toLocaleLowerCase().includes(query);
     const items=allItems.filter(b=>!query || folderMatches || `${b.title} ${b.url}`.toLocaleLowerCase().includes(query)).sort((a,b)=>{
       const aTime=Number(a.dateAdded)||0, bTime=Number(b.dateAdded)||0;
@@ -52,7 +54,7 @@ function render() {
     $('activeCount').textContent=query?`${items.length} / ${allItems.length} 条书签`:`${allItems.length} 条书签`;
     $('sortByTime').textContent=state.sortOrder==='newest'?'时间：新 → 旧':'时间：旧 → 新';
     $('sortByTime').setAttribute('aria-label',`按收藏时间排序，当前${state.sortOrder==='newest'?'最新':'最早'}在前，点击切换`);
-    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<article class="active-item"><div class="active-card-top"><time class="active-date"${b.dateAdded?` datetime="${esc(new Date(b.dateAdded).toISOString())}"`:''}>收藏于 ${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知时间'}</time><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div><div class="active-card-body"><button type="button" class="active-icon" data-rename-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(b.title||host(b.url))}">✎</button><div class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span></div></div><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(b.title||host(b.url))}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(b.title||host(b.url))}">${trashIcon}</button></span></span></article>`).join(''):'<div class="folder-empty">'+(query?'没有匹配的书签。':'这个分类还是空的。点击左侧书签添加进来。')+'</div>';
+    $('activeBookmarks').innerHTML=items.length?items.map(b=>{const rank=rankById.get(b.id);const tier=rank<5?'fresh':rank<yellowEnd?'middle':'old';return `<article class="active-item tier-${tier}"><div class="active-card-top"><time class="active-date"${b.dateAdded?` datetime="${esc(new Date(b.dateAdded).toISOString())}"`:''}>收藏于 ${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知时间'}</time><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div><div class="active-card-body"><button type="button" class="active-icon" data-rename-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(b.title||host(b.url))}">✎</button><div class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span></div></div><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><span class="card-icon-actions"><button type="button" class="icon-action" data-uncategorize="${esc(b.id)}" title="取消分类" aria-label="取消分类 ${esc(b.title||host(b.url))}">↩</button><button type="button" class="icon-action" data-delete-id="${esc(b.id)}" title="删除书签" aria-label="删除书签 ${esc(b.title||host(b.url))}">${trashIcon}</button></span></span></article>`;}).join(''):'<div class="folder-empty">'+(query?'没有匹配的书签。':'这个分类还是空的。点击左侧书签添加进来。')+'</div>';
   }
 }
 function bookmarkRow(b) {
