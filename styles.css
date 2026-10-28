@@ -93,9 +93,10 @@ dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;ba
 .active-card-body .active-info strong{color:#b8b8b8;font-weight:400}
 .active-card-body .active-domain{color:#888;font-weight:400}
 @media(max-width:780px){.app.library-collapsed .library{height:55px}.library-collapsed .library-header{padding:12px 20px}.library-collapsed .library-title{justify-content:flex-start}.workspace-search{width:100%;margin-bottom:3px}}
-/* Pixel-inspired dark theme. Chinese glyphs use the system fallback. */
+/* Pixel-inspired dark theme with Latin and Simplified Chinese pixel fonts. */
 @font-face{font-family:"Pixelify Sans";src:url("PixelifySans.ttf") format("truetype");font-style:normal;font-weight:400 700;font-display:swap}
-:root{font-family:"Pixelify Sans",'PingFang SC','Microsoft YaHei',sans-serif;background:#090811;color:#e9e6f1}
+@font-face{font-family:"Fusion Pixel ZH";src:url("FusionPixelZH.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+:root{font-family:"Pixelify Sans","Fusion Pixel ZH",'PingFang SC','Microsoft YaHei',sans-serif;font-synthesis:none;background:#090811;color:#e9e6f1}
 body{background-color:#090811;background-image:radial-gradient(circle at 13% 19%,#8171b15e 0 1px,transparent 1.5px),radial-gradient(circle at 74% 39%,#8171b14d 0 1px,transparent 1.5px),linear-gradient(#8060a00d 1px,transparent 1px),linear-gradient(90deg,#8060a00d 1px,transparent 1px),radial-gradient(ellipse at 65% 70%,#211633 0,transparent 58%);background-size:281px 227px,353px 311px,24px 24px,24px 24px,100% 100%;background-attachment:fixed}
 .library{background:#0a0913ed;border-right-color:#413951}
 .workspace{background:transparent}

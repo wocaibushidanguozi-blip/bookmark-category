@@ -14,4 +14,4 @@
 
 左栏右上角的箭头可收起或展开待整理书签，并会记住上次状态。再次点击当前分类卡片可收起右侧详情。搜索框位于右侧顶部，可查找分类名称和书签名称、网址；分类卡片会显示包含匹配书签的文件夹。
 
-分类内按收藏时间标记颜色：最新 5 条为绿色，其余较新的半段为黄色，最早的半段为红色。颜色跟随收藏时间，不受排序按钮影响。界面采用深色网格和像素风格字体。英文像素字体为 [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans)，按 SIL Open Font License 1.1 提供，许可证见 `PixelifySans-OFL.txt`；中文使用系统字体补足字形。
+分类内按收藏时间标记颜色：最新 5 条为绿色，其余较新的半段为黄色，最早的半段为红色。颜色跟随收藏时间，不受排序按钮影响。界面采用深色网格和像素风格字体。英文像素字体为 [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans)，许可证见 `PixelifySans-OFL.txt`；简体中文字体为 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)，许可证与上游字体许可证见 `FusionPixel-licenses.txt`。两者均按 SIL Open Font License 1.1 提供。
