@@ -37,7 +37,7 @@ function render() {
     const items=state.bookmarks.filter(b=>b.parentId===active.id);
     $('activeName').textContent=active.title;
     $('activeCount').textContent=`${items.length} 条书签`;
-    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="active-item"><span class="active-icon">${esc((host(b.url)[0]||'•').toUpperCase())}</span><span class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span><span class="active-url">${esc(b.url)}</span><small>${b.dateAdded?'收藏于 '+esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):''}</small></span><span class="active-open">↗</span></a>`).join(''):'<div class="folder-empty">这个分类还是空的。点击左侧书签添加进来。</div>';
+    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<article class="active-item"><span class="active-icon">${esc((host(b.url)[0]||'•').toUpperCase())}</span><span class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span><span class="active-url">${esc(b.url)}</span><small>${b.dateAdded?'收藏于 '+esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):''}</small></span><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><button type="button" data-uncategorize="${esc(b.id)}">取消分类</button></span></article>`).join(''):'<div class="folder-empty">这个分类还是空的。点击左侧书签添加进来。</div>';
   }
 }
 function bookmarkRow(b) {
@@ -55,6 +55,13 @@ $('importFolders').onclick=async()=>{await load();notify('已同步 Chrome 分�
 $('renameFolder').onclick=()=>{ const f=state.folders.find(x=>x.id===state.activeFolder); if(f)showDialog('重命名分类','分类名称',f.title,{type:'folder',id:f.id}); };
 $('searchInput').oninput=e=>{state.query=e.target.value.trim();render();};
 $('folderGrid').onclick=e=>{const button=e.target.closest('[data-folder]');if(!button)return;state.activeFolder=button.dataset.folder;render();};
+$('activeBookmarks').onclick=async e=>{
+  const button=e.target.closest('[data-uncategorize]');if(!button)return;
+  const root=state.roots.find(r=>r.title==='书签栏'||r.title==='Bookmarks Bar')||state.roots[0];
+  if(!root){notify('找不到 Chrome 书签栏');return;}
+  try{await chrome.bookmarks.move(button.dataset.uncategorize,{parentId:root.id});await load();notify('已取消分类，书签回到左侧');}
+  catch(error){notify('取消分类失败：'+error.message);}
+};
 $('bookmarkList').onclick=async e=>{
   const button=e.target.closest('[data-action]');if(!button)return;
   const b=state.bookmarks.find(x=>x.id===button.dataset.id);if(!b)return;
