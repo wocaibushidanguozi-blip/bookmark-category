@@ -10,8 +10,8 @@
 4. 页面会自动读取并同步当前 Chrome 的书签和已有分类。左侧只显示还没有放入分类的书签；“同步”按钮可手动刷新。
 5. 在右侧新建或选中一个分类，再点击左边的书签，即可将书签移入该分类。移入后它会从左侧待整理列表消失，显示在右侧分类中。
 
-左侧书签的“详情”按钮会展开名称、完整网址、收藏时间、打开网页和删除入口，方便分类前查看。右侧分类中的书签每行最多三条，分类标题旁可切换收藏时间的新旧排序。卡片上方只显示收藏日期和“移到其他分类”，下方的铅笔可以重命名；直接点击书签名称或域名即可在新标签页打开网站。卡片不显示完整网址，也没有单独的“打开网页”按钮。卡片右下角的返回图标会取消分类并把书签移回 Chrome 书签栏；垃圾桶图标会在确认后删除书签。移动、重命名和删除会直接修改 Chrome 原有书签。页面在普通文件预览中无法访问 Chrome 书签，需要按上述方式加载为扩展。
+左侧书签的“详情”按钮会展开名称、完整网址、收藏时间、打开网页和删除入口，方便分类前查看。右侧分类中的书签每行最多三条，分类标题旁可切换收藏时间的新旧排序。卡片上方只显示收藏日期，下方的铅笔可以重命名；直接点击书签名称或域名即可在新标签页打开网站。卡片左下角可“移到其他分类”，右下角的返回图标会取消分类并把书签移回 Chrome 书签栏；垃圾桶图标会在确认后删除书签。卡片不显示完整网址，也没有单独的“打开网页”按钮。移动、重命名和删除会直接修改 Chrome 原有书签。页面在普通文件预览中无法访问 Chrome 书签，需要按上述方式加载为扩展。
 
 左栏右上角的箭头可收起或展开待整理书签，并会记住上次状态。再次点击当前分类卡片可收起右侧详情。搜索框位于右侧顶部，可查找分类名称和书签名称、网址；分类卡片会显示包含匹配书签的文件夹。
 
-分类内按收藏时间标记颜色：最新 5 条为绿色，其余较新的半段为黄色，最早的半段为红色。颜色跟随收藏时间，不受排序按钮影响。界面采用深色网格和像素风格字体。英文像素字体为 [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans)，许可证见 `PixelifySans-OFL.txt`；简体中文字体为 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)，许可证与上游字体许可证见 `FusionPixel-licenses.txt`。两者均按 SIL Open Font License 1.1 提供。
+分类内按收藏时间标记颜色：最新 5 条为绿色，其余较新的半段为黄色，最早的半段为红色。颜色跟随收藏时间，不受排序按钮影响。界面采用深色网格和像素风格字体。左上角标题使用 [Press Start 2P](https://github.com/google/fonts/tree/main/ofl/pressstart2p)，许可证与字体日志见 `PressStart2P-OFL.txt` 和 `PressStart2P-FONTLOG.txt`；其他英文使用 [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans)，许可证见 `PixelifySans-OFL.txt`；分类名称中的简体中文使用 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)，许可证与上游字体许可证见 `FusionPixel-licenses.txt`。字体均按 SIL Open Font License 1.1 提供。
