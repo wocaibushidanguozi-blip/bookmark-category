@@ -66,3 +66,14 @@ dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;ba
 .bookmark-detail-actions button{display:grid;place-items:center;width:29px;height:29px;border:1px solid #777;background:#000;color:#fff}
 .bookmark-detail-actions button:hover{border-color:#fff;background:#222}
 .delete-note{margin:0;color:#bbb;font-size:12px;line-height:1.5}
+.active-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:22px;flex-wrap:wrap}
+.active-heading-actions .text-button{white-space:nowrap}
+.active-card-top{align-items:baseline;flex-wrap:wrap}
+.active-date{color:#fff;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap}
+.move-category{margin-left:auto}
+.active-card-body{display:flex;align-items:flex-start;gap:12px;min-width:0;flex:1}
+.active-card-body .active-icon{flex:none}
+.active-card-body .active-info{min-width:0;flex:1}
+.active-card-body .active-info strong{font-size:13px}
+.active-card-body .active-domain{font-size:11px}
+@media(max-width:780px){.active-heading{align-items:flex-start}.active-heading-actions{gap:12px}}

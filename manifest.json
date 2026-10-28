@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bookmark Category",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "可视化整理、分类和重命名现有 Chrome 书签。",
   "permissions": ["bookmarks", "tabs"],
   "icons": { "16": "pencil-16.png", "32": "pencil-32.png", "48": "pencil-48.png", "128": "pencil-128.png" },
