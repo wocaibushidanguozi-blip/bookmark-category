@@ -48,3 +48,11 @@ dialog{width:min(420px,calc(100vw - 30px));padding:27px;border:1px solid #fff;ba
 @media(max-width:1100px){.active-bookmarks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:780px){.active-bookmarks{grid-template-columns:1fr}.active-item{min-height:0}.active-actions{grid-column:auto}}
 .bookmark-row .bookmark-pick{flex:1;width:auto;min-width:0}
+.active-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.move-category{padding:3px 0;border:0;background:transparent;color:#bbb;font-size:10px;text-align:right;white-space:nowrap}
+.move-category:hover{color:#fff;text-decoration:underline}
+.move-bookmark-name{margin:0 0 19px;color:#aaa;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#moveForm label{display:block;margin-bottom:9px;font-size:12px}
+#targetFolder{width:100%;padding:11px;border:1px solid #777;border-radius:0;background:#000;color:#fff;font:inherit;font-size:13px}
+#targetFolder:focus{border-color:#fff;outline:1px solid #fff}
+#moveError{min-height:14px;color:#fff;font-size:11px}

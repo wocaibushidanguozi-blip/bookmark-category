@@ -27,6 +27,7 @@
     </main>
   </div>
   <dialog id="dialog"><form id="dialogForm"><div class="dialog-heading"><h2 id="dialogTitle"></h2><button id="closeDialog" type="button" aria-label="关闭">×</button></div><label id="dialogLabel" for="nameInput"></label><input id="nameInput" name="name" required maxlength="200" autocomplete="off"><p id="dialogError" role="alert"></p><div class="dialog-actions"><button id="cancelDialog" type="button" class="button secondary">取消</button><button type="submit" class="button">保存</button></div></form></dialog>
+  <dialog id="moveDialog"><form id="moveForm"><div class="dialog-heading"><h2>移到其他分类</h2><button id="closeMoveDialog" type="button" aria-label="关闭">×</button></div><p id="moveBookmarkName" class="move-bookmark-name"></p><label for="targetFolder">目标分类</label><select id="targetFolder" name="targetFolder" required></select><p id="moveError" role="alert"></p><div class="dialog-actions"><button id="cancelMoveDialog" type="button" class="button secondary">取消</button><button type="submit" class="button">移动</button></div></form></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

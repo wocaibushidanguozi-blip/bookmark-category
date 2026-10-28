@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, query: '', editing: null, expandedDetails: new Set() };
+const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, query: '', editing: null, movingBookmark: null, expandedDetails: new Set() };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
 function notify(message) { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(notify.timer); notify.timer=setTimeout(()=>el.classList.remove('show'),2800); }
@@ -37,7 +37,7 @@ function render() {
     const items=state.bookmarks.filter(b=>b.parentId===active.id);
     $('activeName').textContent=active.title;
     $('activeCount').textContent=`${items.length} 条书签`;
-    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<article class="active-item"><span class="active-icon">${esc((host(b.url)[0]||'•').toUpperCase())}</span><span class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span><span class="active-url">${esc(b.url)}</span><small>${b.dateAdded?'收藏于 '+esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):''}</small></span><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><button type="button" data-uncategorize="${esc(b.id)}">取消分类</button></span></article>`).join(''):'<div class="folder-empty">这个分类还是空的。点击左侧书签添加进来。</div>';
+    $('activeBookmarks').innerHTML=items.length?items.map(b=>`<article class="active-item"><div class="active-card-top"><span class="active-icon">${esc((host(b.url)[0]||'•').toUpperCase())}</span><button type="button" class="move-category" data-move-id="${esc(b.id)}">移到其他分类 ↗</button></div><span class="active-info"><strong>${esc(b.title||host(b.url))}</strong><span class="active-domain">${esc(host(b.url))}</span><span class="active-url">${esc(b.url)}</span><small>${b.dateAdded?'收藏于 '+esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):''}</small></span><span class="active-actions"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a><button type="button" data-uncategorize="${esc(b.id)}">取消分类</button></span></article>`).join(''):'<div class="folder-empty">这个分类还是空的。点击左侧书签添加进来。</div>';
   }
 }
 function bookmarkRow(b) {
@@ -57,12 +57,32 @@ $('renameFolder').onclick=()=>{ const f=state.folders.find(x=>x.id===state.activ
 $('searchInput').oninput=e=>{state.query=e.target.value.trim();render();};
 $('folderGrid').onclick=e=>{const button=e.target.closest('[data-folder]');if(!button)return;state.activeFolder=button.dataset.folder;render();};
 $('activeBookmarks').onclick=async e=>{
+  const moveButton=e.target.closest('[data-move-id]');
+  if(moveButton){
+    const b=state.bookmarks.find(x=>x.id===moveButton.dataset.moveId);
+    if(!b)return;
+    const targets=state.folders.filter(f=>f.id!==b.parentId);
+    if(!targets.length){notify('请先新建另一个分类');return;}
+    state.movingBookmark=b.id;
+    $('moveBookmarkName').textContent=b.title||host(b.url);
+    $('targetFolder').innerHTML=targets.map(f=>`<option value="${esc(f.id)}">${esc([...f.path,f.title].join(' / '))}</option>`).join('');
+    $('moveError').textContent='';$('moveDialog').showModal();return;
+  }
   const button=e.target.closest('[data-uncategorize]');if(!button)return;
   const root=state.roots.find(r=>r.title==='书签栏'||r.title==='Bookmarks Bar')||state.roots[0];
   if(!root){notify('找不到 Chrome 书签栏');return;}
   try{await chrome.bookmarks.move(button.dataset.uncategorize,{parentId:root.id});await load();notify('已取消分类，书签回到左侧');}
   catch(error){notify('取消分类失败：'+error.message);}
 };
+$('moveForm').onsubmit=async e=>{
+  e.preventDefault();
+  const id=state.movingBookmark, parentId=$('targetFolder').value;
+  if(!id||!parentId)return;
+  try{await chrome.bookmarks.move(id,{parentId});$('moveDialog').close();state.movingBookmark=null;await load();notify('已移到其他分类');}
+  catch(error){$('moveError').textContent=error.message||'移动失败';}
+};
+$('closeMoveDialog').onclick=()=> $('moveDialog').close();
+$('cancelMoveDialog').onclick=()=> $('moveDialog').close();
 $('bookmarkList').onclick=async e=>{
   const button=e.target.closest('[data-action]');if(!button)return;
   const b=state.bookmarks.find(x=>x.id===button.dataset.id);if(!b)return;
