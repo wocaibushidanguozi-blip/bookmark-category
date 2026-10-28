@@ -1,11 +1,11 @@
 const $ = id => document.getElementById(id);
-const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, query: '', editing: null };
+const state = { roots: [], folders: [], bookmarks: [], activeFolder: null, query: '', editing: null, expandedDetails: new Set() };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
 function notify(message) { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(notify.timer); notify.timer=setTimeout(()=>el.classList.remove('show'),2800); }
 
 async function load() {
-  if (!globalThis.chrome?.bookmarks) { $('bookmarkList').innerHTML='<p class="notice">请在 Chrome 扩展页面加载 Bookmark Library。</p>'; $('emptyFolders').textContent='请先将 Bookmark Library 加载为 Chrome 扩展。'; $('emptyFolders').hidden=false; return; }
+  if (!globalThis.chrome?.bookmarks) { $('bookmarkList').innerHTML='<p class="notice">请在 Chrome 扩展页面加载 Bookmark Category。</p>'; $('emptyFolders').textContent='请先将 Bookmark Category 加载为 Chrome 扩展。'; $('emptyFolders').hidden=false; return; }
   try {
     state.roots=(await chrome.bookmarks.getTree())[0]?.children || [];
     state.folders=[]; state.bookmarks=[];
@@ -42,7 +42,8 @@ function render() {
 }
 function bookmarkRow(b) {
   const title=b.title||host(b.url);
-  return `<div class="bookmark-row" data-id="${esc(b.id)}"><button class="bookmark-pick" data-action="pick" data-id="${esc(b.id)}" title="添加到当前分类"><span class="bookmark-initial">${esc((host(b.url)[0]||'•').toUpperCase())}</span><span class="bookmark-copy"><strong>${esc(title)}</strong><small>${esc(host(b.url))}</small></span><span class="row-arrow">＋</span></button><button class="rename-bookmark" data-action="rename" data-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(title)}">✎</button></div>`;
+  const expanded=state.expandedDetails.has(b.id);
+  return `<div class="bookmark-row" data-id="${esc(b.id)}"><button class="bookmark-pick" data-action="pick" data-id="${esc(b.id)}" title="添加到当前分类"><span class="bookmark-initial">${esc((host(b.url)[0]||'•').toUpperCase())}</span><span class="bookmark-copy"><strong>${esc(title)}</strong><small>${esc(host(b.url))}</small></span><span class="row-arrow">＋</span></button><button class="rename-bookmark" data-action="rename" data-id="${esc(b.id)}" title="重命名书签" aria-label="重命名 ${esc(title)}">✎</button><button class="details-button" data-action="details" data-id="${esc(b.id)}" aria-expanded="${expanded}" aria-label="查看 ${esc(title)} 的详情">详情</button>${expanded?`<div class="bookmark-details"><div><span>书签名称</span><strong>${esc(title)}</strong></div><div><span>完整网址</span><p>${esc(b.url)}</p></div><div><span>收藏时间</span><p>${b.dateAdded?esc(new Date(b.dateAdded).toLocaleDateString('zh-CN')):'未知'}</p></div><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a></div>`:''}</div>`;
 }
 function folderCard(f) {
   const count=state.bookmarks.filter(b=>b.parentId===f.id).length;
@@ -65,6 +66,7 @@ $('activeBookmarks').onclick=async e=>{
 $('bookmarkList').onclick=async e=>{
   const button=e.target.closest('[data-action]');if(!button)return;
   const b=state.bookmarks.find(x=>x.id===button.dataset.id);if(!b)return;
+  if(button.dataset.action==='details'){state.expandedDetails.has(b.id)?state.expandedDetails.delete(b.id):state.expandedDetails.add(b.id);render();return;}
   if(button.dataset.action==='rename'){showDialog('重命名书签','书签名称',b.title,{type:'bookmark',id:b.id});return;}
   if(!state.activeFolder){notify('请先在右边打开一个分类');return;}
   if(b.parentId===state.activeFolder){notify('这条书签已经在当前分类');return;}
@@ -76,7 +78,7 @@ $('dialogForm').onsubmit=async e=>{
   try{
     const edit=state.editing;
     if(edit.type==='create'){
-      if(!globalThis.chrome?.bookmarks)throw Error('请先在 Chrome 扩展页面加载 Bookmark Library，再创建分类');
+      if(!globalThis.chrome?.bookmarks)throw Error('请先在 Chrome 扩展页面加载 Bookmark Category，再创建分类');
       const tree=await chrome.bookmarks.getTree();
       const roots=tree[0]?.children||[];
       const parent=roots.find(r=>r.title==='书签栏'||r.title==='Bookmarks Bar')||roots[0];
