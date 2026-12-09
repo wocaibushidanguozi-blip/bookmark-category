@@ -1,5 +1,15 @@
 # Bookmark Category
 
+![Bookmark Category 界面截图](docs/screenshot.png)
+
+**English** · A Chrome extension for visually sorting, categorizing and renaming your existing Chrome bookmarks, with a dark grid, pixel-style UI. Unsorted bookmarks sit on the left, your folders on the right — click a bookmark to drop it into the selected folder. All changes are made directly to Chrome's own bookmarks.
+
+**Install:** open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose this folder (the one containing `manifest.json`). Then click the pencil icon in the toolbar.
+
+Code is released under the [MIT License](LICENSE); bundled fonts are under the SIL Open Font License 1.1.
+
+---
+
 这是 Chrome 书签整理扩展。左边显示待整理书签，右边显示分类。页面采用深色网格背景、直角卡片和像素风格文字。
 
 ## 在 Chrome 中使用
