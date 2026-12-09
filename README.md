@@ -5,7 +5,7 @@
 ## 在 Chrome 中使用
 
 1. 打开 `chrome://extensions`，开启“开发者模式”。
-2. 点击“加载已解压的扩展程序”，选择本文件夹 `bookmark-studio`。如果之前加载过，请点击扩展卡片上的“重新加载”。
+2. 点击“加载已解压的扩展程序”，选择本扩展所在的文件夹（包含 `manifest.json` 的那一层）。如果之前加载过，请点击扩展卡片上的“重新加载”。
 3. 点击工具栏里的铅笔图标打开管理页面。
 4. 页面会自动读取并同步当前 Chrome 的书签和已有分类。左侧只显示还没有放入分类的书签；“同步”按钮可手动刷新。
 5. 在右侧新建或选中一个分类，再点击左边的书签，即可将书签移入该分类。移入后它会从左侧待整理列表消失，显示在右侧分类中。
@@ -15,3 +15,7 @@
 左栏右上角的箭头可收起或展开待整理书签，并会记住上次状态。再次点击当前分类卡片可收起右侧详情。搜索框位于右侧顶部，可查找分类名称和书签名称、网址；分类卡片会显示包含匹配书签的文件夹。
 
 分类内按收藏时间标记颜色：最新 5 条为绿色，其余较新的半段为黄色，最早的半段为红色。颜色跟随收藏时间，不受排序按钮影响。界面采用深色网格和像素风格字体。左上角标题使用 [Press Start 2P](https://github.com/google/fonts/tree/main/ofl/pressstart2p)，许可证与字体日志见 `PressStart2P-OFL.txt` 和 `PressStart2P-FONTLOG.txt`；其他英文使用 [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans)，许可证见 `PixelifySans-OFL.txt`；分类名称中的简体中文使用 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)，许可证与上游字体许可证见 `FusionPixel-licenses.txt`。字体均按 SIL Open Font License 1.1 提供。
+
+## 许可证
+
+代码以 [MIT License](LICENSE) 开源。随附字体不属于 MIT 授权范围，各自遵循其 SIL Open Font License 1.1（见上方对应的许可证文件）。
